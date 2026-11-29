@@ -1,11 +1,10 @@
 package magenta.solvanapharma.service;
 
 import lombok.AllArgsConstructor;
+import magenta.solvanapharma.exception.UserNotFoundException;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.UserRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,8 +18,8 @@ public class UserService {
         return repository.findAll();
     }
 
-    public Optional<User> findById(Long id) {
-        return repository.findById(id);
+    public User findById(Long id) {
+        return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
     }
 
     public User createUser(User user) {
@@ -29,7 +28,7 @@ public class UserService {
 
     public User updateUser(Long id, User user) {
         User existingUser = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new UserNotFoundException(id));
 
         existingUser.setFirstName(user.getFirstName());
         existingUser.setLastName(user.getLastName());
@@ -44,7 +43,7 @@ public class UserService {
 
     public void deleteUser(Long id) {
         if (!repository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            throw new UserNotFoundException(id);
         }
         repository.deleteById(id);
     }

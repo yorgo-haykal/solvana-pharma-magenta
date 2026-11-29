@@ -3,10 +3,8 @@ package magenta.solvanapharma.controller;
 import lombok.AllArgsConstructor;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.service.UserService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -26,7 +24,7 @@ public class UserController {
 
     @GetMapping("/{userId}")
     public ResponseEntity<User> getUserById(@PathVariable Long userId) {
-        User user =  service.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        User user =  service.findById(userId);
         return ResponseEntity.ok(user);
     }
 
