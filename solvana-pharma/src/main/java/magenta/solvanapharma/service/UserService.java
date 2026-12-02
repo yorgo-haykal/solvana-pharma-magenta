@@ -5,12 +5,13 @@ import magenta.solvanapharma.exception.UserNotFoundException;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @AllArgsConstructor
+@Transactional(readOnly = true)
 public class UserService {
     private final UserRepository repository;
 
@@ -22,10 +23,12 @@ public class UserService {
         return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
     }
 
+    @Transactional
     public User createUser(User user) {
         return repository.save(user);
     }
 
+    @Transactional
     public User updateUser(Long id, User user) {
         User existingUser = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
@@ -41,6 +44,7 @@ public class UserService {
         return repository.save(existingUser);
     }
 
+    @Transactional
     public void deleteUser(Long id) {
         if (!repository.existsById(id)) {
             throw new UserNotFoundException(id);
