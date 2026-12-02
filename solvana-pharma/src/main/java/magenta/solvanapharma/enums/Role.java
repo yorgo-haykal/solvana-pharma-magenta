@@ -1,4 +1,4 @@
-package magenta.solvanapharma.model;
+package magenta.solvanapharma.enums;
 
 public enum Role {
     ADMIN,
