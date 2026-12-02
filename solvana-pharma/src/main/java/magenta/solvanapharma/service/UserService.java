@@ -40,6 +40,8 @@ public class UserService {
         existingUser.setPhone(user.getPhone());
         existingUser.setRole(user.getRole());
         existingUser.setStatus(user.getStatus());
+        existingUser.setIdSite(user.getIdSite());
+        existingUser.setIdSupplier(user.getIdSupplier());
 
         return repository.save(existingUser);
     }

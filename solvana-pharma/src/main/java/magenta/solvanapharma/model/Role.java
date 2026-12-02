@@ -5,5 +5,6 @@ public enum Role {
     REGIONAL_PLANNER,
     PHARMACIST,
     QUALITY,
-    SUPPLIER
+    SUPPLIER,
+    PARTNER
 }
