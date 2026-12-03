@@ -38,3 +38,6 @@ jobs:
 
       - name: Build and test backend
         run: ./mvnw --batch-mode clean verify
+
+      - name: Simulate CI failure
+        run: exit 1
