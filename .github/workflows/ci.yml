@@ -66,6 +66,3 @@ jobs:
 
       - name: Build frontend
         run: npm run build
-
-      - name: Simulate frontend CI failure
-        run: exit 1
