@@ -1,0 +1,923 @@
+openapi: 3.0.3
+info:
+  title: Solvana Pharma API - Block 1 (Identity, Security, Scope and Audit)
+  version: 0.1.0-draft
+  description: |
+    Draft contract for Block 1, to be agreed by the team before implementation.
+    Items marked "To confirm" are proposals not yet validated.
+
+    Ownership (from the Block 1 plan):
+    - Auth endpoints: member A (security).
+    - Users endpoints: member B (users).
+    - Reference data (regions, sites, business partners) and audit log: member E.
+
+    Conventions (see ARCHITECTURE.md section 7): base path /api/v1, JSON in camelCase,
+    Instant values in ISO 8601 UTC, errors as RFC 9457 Problem Details,
+    session cookie plus CSRF header on every state-changing request.
+servers:
+  - url: http://localhost:8080
+    description: Local development
+tags:
+  - name: Auth
+    description: Login, logout, current user, CSRF token (owner A)
+  - name: Users
+    description: Account management, ADMIN only (owner B)
+  - name: Reference data
+    description: Regions, sites and business partners for scope selection (owner E)
+  - name: Audit
+    description: Read access to the audit log (owner E)
+security:
+  - cookieAuth: []
+paths:
+  /api/v1/auth/csrf:
+    get:
+      tags: [Auth]
+      summary: Get the CSRF token
+      description: Public. Must be called before the first state-changing request.
+      security: []
+      operationId: getCsrfToken
+      responses:
+        '200':
+          description: CSRF token, also set as a cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfToken'
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      description: |
+        Creates a server-side session. Unknown email and wrong password return the same 401.
+        PENDING and INACTIVE accounts return 403 after the password check.
+      security:
+        - csrfHeader: []
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated; session cookie set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out
+      description: Invalidates the current session. Audited.
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      operationId: logout
+      responses:
+        '204':
+          description: Session ended
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get the authenticated user
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/users:
+    get:
+      tags: [Users]
+      summary: List users
+      description: ADMIN only.
+      operationId: listUsers
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/Role'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/UserStatus'
+        - name: regionId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: siteId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: businessPartnerId
+          in: query
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Page of users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Users]
+      summary: Create an account
+      description: |
+        ADMIN only. The scope must match the role: REGIONAL_PLANNER needs regionId,
+        PHARMACIST needs siteId, EXTERNAL_PARTNER needs businessPartnerId.
+        To confirm: scope of QUALITY and ADMIN (proposed: none), initial status (PENDING or ACTIVE),
+        and delivery of the temporary password.
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: Account created
+          headers:
+            Location:
+              description: URL of the new user
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserCreatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Users]
+      summary: Get a user
+      operationId: getUser
+      responses:
+        '200':
+          description: The user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Users]
+      summary: Update a user
+      description: ADMIN only. Role and scope follow the same rules as creation. Status is changed only through the deactivate and reactivate actions.
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      operationId: updateUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/users/{id}/deactivate:
+    post:
+      tags: [Users]
+      summary: Deactivate an account
+      description: |
+        ADMIN only. Sessions of the user are expired and the action is audited.
+        The last active ADMIN cannot be deactivated (409).
+        To confirm: whether an admin may deactivate their own account.
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      operationId: deactivateUser
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Deactivated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/users/{id}/reactivate:
+    post:
+      tags: [Users]
+      summary: Reactivate an account
+      description: 'ADMIN only. Audited. To confirm: reactivation policy.'
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      operationId: reactivateUser
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Reactivated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/users/{id}/reset-password:
+    post:
+      tags: [Users]
+      summary: Reset a password
+      description: 'ADMIN only. Audited. To confirm: the temporary password is returned once, or a reset link is sent.'
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+      operationId: resetPassword
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Temporary password, shown once
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemporaryPassword'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/regions:
+    get:
+      tags: [Reference data]
+      summary: List regions
+      description: |
+        Selection list. ADMIN and QUALITY: all regions.
+        REGIONAL_PLANNER: own region. PHARMACIST: region of own site.
+        EXTERNAL_PARTNER: 403.
+      operationId: listRegions
+      parameters:
+        - name: active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Regions within the caller's scope
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/regions/{id}:
+    get:
+      tags: [Reference data]
+      summary: Get a region
+      operationId: getRegion
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: The region
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/sites:
+    get:
+      tags: [Reference data]
+      summary: List sites
+      description: |
+        Selection list of distribution centers and clients within the caller's scope.
+        ADMIN and QUALITY: all sites. REGIONAL_PLANNER: sites of own region.
+        PHARMACIST: own site only. EXTERNAL_PARTNER: 403.
+      operationId: listSites
+      parameters:
+        - name: regionId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/SiteType'
+        - name: active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Sites within the caller's scope
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SiteResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/sites/{id}:
+    get:
+      tags: [Reference data]
+      summary: Get a site
+      operationId: getSite
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: The site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/business-partners:
+    get:
+      tags: [Reference data]
+      summary: List business partners
+      description: |
+        Selection list of suppliers and carriers. ADMIN, QUALITY and REGIONAL_PLANNER: all partners.
+        PHARMACIST: 403. EXTERNAL_PARTNER: own organization only.
+      operationId: listBusinessPartners
+      parameters:
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/PartnerType'
+        - name: active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Business partners within the caller's scope
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BusinessPartnerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/business-partners/{id}:
+    get:
+      tags: [Reference data]
+      summary: Get a business partner
+      operationId: getBusinessPartner
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: The business partner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessPartnerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/audit-logs:
+    get:
+      tags: [Audit]
+      summary: List audit log entries
+      description: ADMIN only. Entries are immutable and sorted by timestamp, newest first.
+      operationId: listAuditLogs
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: actorId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: action
+          in: query
+          schema:
+            $ref: '#/components/schemas/AuditAction'
+        - name: entityType
+          in: query
+          schema:
+            type: string
+        - name: entityId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Page of audit entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: Server-side session cookie created at login
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-XSRF-TOKEN
+      description: CSRF token obtained from GET /api/v1/auth/csrf; required on every state-changing request
+  parameters:
+    UserId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    Page:
+      name: page
+      in: query
+      description: Zero-based page index
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Sort:
+      name: sort
+      in: query
+      description: 'Property and direction, for example lastName,asc'
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Validation error, or scope that does not match the role
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Unauthorized:
+      description: Not authenticated, or invalid credentials
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Forbidden:
+      description: Not allowed for this role, outside the caller's scope, or account not active
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Conflict:
+      description: Email already used, or last active ADMIN, or invalid state change
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+  schemas:
+    ProblemDetail:
+      type: object
+      description: RFC 9457 Problem Details
+      required: [status, title]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        violations:
+          type: array
+          description: Field errors, present for validation failures
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    CsrfToken:
+      type: object
+      required: [headerName, token]
+      properties:
+        headerName:
+          type: string
+          example: X-XSRF-TOKEN
+        token:
+          type: string
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 120
+        password:
+          type: string
+          format: password
+    Role:
+      type: string
+      description: Five profiles of the UML V1 (CHG-002, to confirm)
+      enum: [ADMIN, REGIONAL_PLANNER, PHARMACIST, QUALITY, EXTERNAL_PARTNER]
+    UserStatus:
+      type: string
+      enum: [PENDING, ACTIVE, INACTIVE]
+    SiteType:
+      type: string
+      enum: [DISTRIBUTION_CENTER, CLIENT]
+    PartnerType:
+      type: string
+      enum: [SUPPLIER, CARRIER, BOTH]
+    ClientType:
+      type: string
+      enum: [PHARMACY, HOSPITAL, ONLINE]
+    AuditAction:
+      type: string
+      description: 'Values of the team model (list still to be completed), plus LOGIN_SUCCESS, LOGIN_FAILED and LOGOUT proposed by member E. To confirm.'
+      enum:
+        - LOGIN_SUCCESS
+        - LOGIN_FAILED
+        - LOGOUT
+        - USER_CREATED
+        - USER_MODIFIED
+        - USER_DEACTIVATED
+        - USER_REACTIVATED
+        - PASSWORD_RESET
+        - ROLE_CHANGED
+        - RECALL_TRIGGERED
+    UserResponse:
+      type: object
+      required: [id, firstName, lastName, email, role, status, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          nullable: true
+        role:
+          $ref: '#/components/schemas/Role'
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        regionId:
+          type: integer
+          format: int64
+          nullable: true
+        siteId:
+          type: integer
+          format: int64
+          nullable: true
+        businessPartnerId:
+          type: integer
+          format: int64
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+    UserCreatedResponse:
+      allOf:
+        - $ref: '#/components/schemas/UserResponse'
+        - type: object
+          description: To confirm, see createUser
+          properties:
+            temporaryPassword:
+              type: string
+              description: Shown once
+    TemporaryPassword:
+      type: object
+      required: [temporaryPassword]
+      properties:
+        temporaryPassword:
+          type: string
+          description: Shown once; never stored in clear
+    CreateUserRequest:
+      type: object
+      required: [firstName, lastName, email, role]
+      properties:
+        firstName:
+          type: string
+          maxLength: 50
+        lastName:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          format: email
+          maxLength: 120
+        phone:
+          type: string
+          maxLength: 20
+          nullable: true
+        role:
+          $ref: '#/components/schemas/Role'
+        regionId:
+          type: integer
+          format: int64
+          nullable: true
+        siteId:
+          type: integer
+          format: int64
+          nullable: true
+        businessPartnerId:
+          type: integer
+          format: int64
+          nullable: true
+    UpdateUserRequest:
+      type: object
+      required: [firstName, lastName, email, role]
+      properties:
+        firstName:
+          type: string
+          maxLength: 50
+        lastName:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          format: email
+          maxLength: 120
+        phone:
+          type: string
+          maxLength: 20
+          nullable: true
+        role:
+          $ref: '#/components/schemas/Role'
+        regionId:
+          type: integer
+          format: int64
+          nullable: true
+        siteId:
+          type: integer
+          format: int64
+          nullable: true
+        businessPartnerId:
+          type: integer
+          format: int64
+          nullable: true
+    UserPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    RegionResponse:
+      type: object
+      required: [id, name, country, code, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        country:
+          type: string
+        code:
+          type: string
+        active:
+          type: boolean
+    SiteResponse:
+      type: object
+      required: [id, type, name, address, city, postCode, active, regionId]
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          $ref: '#/components/schemas/SiteType'
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        postCode:
+          type: string
+        active:
+          type: boolean
+        regionId:
+          type: integer
+          format: int64
+        clientType:
+          allOf:
+            - $ref: '#/components/schemas/ClientType'
+          nullable: true
+          description: Only for type CLIENT
+        capacity:
+          type: integer
+          nullable: true
+          description: Only for type DISTRIBUTION_CENTER
+        coldStorage:
+          type: boolean
+          nullable: true
+          description: Only for type DISTRIBUTION_CENTER
+    BusinessPartnerResponse:
+      type: object
+      required: [id, name, officialCode, country, type, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        officialCode:
+          type: string
+        country:
+          type: string
+        type:
+          $ref: '#/components/schemas/PartnerType'
+        active:
+          type: boolean
+    AuditLogResponse:
+      type: object
+      required: [id, timestamp, action, entityType]
+      properties:
+        id:
+          type: integer
+          format: int64
+        timestamp:
+          type: string
+          format: date-time
+        action:
+          $ref: '#/components/schemas/AuditAction'
+        entityType:
+          type: string
+        entityId:
+          type: integer
+          format: int64
+          nullable: true
+        details:
+          type: string
+          nullable: true
+        actorId:
+          type: integer
+          format: int64
+          nullable: true
+          description: Absent for system actions (CHG-005)
+    AuditLogPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLogResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer

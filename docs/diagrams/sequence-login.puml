@@ -1,0 +1,41 @@
+@startuml sequence-login
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+title Identity - Login (POST /api/v1/auth/login)
+autonumber
+
+actor "User (browser)" as U
+participant "Spring Security\nfilters" as F
+participant "AuthController" as AC
+participant "AuthService" as AS
+participant "UserRepository" as UR
+participant "PasswordEncoder\n(BCrypt)" as PE
+
+U -> F : GET /api/v1/auth/csrf
+F --> U : 200 + CSRF token (cookie)
+U -> F : POST /api/v1/auth/login {email, password} + CSRF header
+F -> AC : login(request)
+AC -> AS : authenticate(email, password)
+AS -> UR : findByEmail(email)
+UR --> AS : Optional<User>
+alt user not found
+  AS --> AC : InvalidCredentialsException
+  AC --> U : 401 Problem Details (generic message)
+else user found
+  AS -> PE : matches(password, passwordHash)
+  PE --> AS : boolean
+  alt wrong password
+    AS --> AC : InvalidCredentialsException
+    AC --> U : 401 Problem Details (same generic message)
+  else status is not ACTIVE
+    AS --> AC : AccountNotActiveException
+    AC --> U : 403 Problem Details
+  else status is ACTIVE
+    AS -> UR : save(user with lastLoginAt = now)
+    AS --> AC : authenticated User
+    AC -> AC : store SecurityContext in a new session
+    AC --> U : 200 UserResponse (no password) + session cookie
+  end
+end
+@enduml

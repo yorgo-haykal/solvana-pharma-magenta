@@ -1,0 +1,43 @@
+@startuml sequence-deactivate-account
+skinparam shadowing false
+skinparam defaultFontSize 12
+title Identity - Deactivate an account (POST /api/v1/users/{id}/deactivate)
+autonumber
+
+actor "Admin (browser)" as A
+participant "Spring Security\nfilters" as F
+participant "UserController" as UC
+participant "UserService" as US
+participant "UserRepository" as UR
+participant "SessionService" as SS
+participant "AuditService" as AU
+
+A -> F : POST /api/v1/users/{id}/deactivate + CSRF
+alt not authenticated / not ADMIN
+  F --> A : 401 / 403
+else ADMIN
+  F -> UC : deactivate(id)
+  UC -> US : deactivate(id)
+  US -> UR : findById(id)
+  UR --> US : Optional<User>
+  alt user not found
+    US --> UC : UserNotFoundException
+    UC --> A : 404 Problem Details
+  else user found
+    opt target user is ADMIN
+      US -> UR : countByRoleAndStatus(ADMIN, ACTIVE)
+      UR --> US : count
+    end
+    alt target is the last active ADMIN
+      US --> UC : LastAdminException
+      UC --> A : 409 Problem Details
+    else deactivation allowed
+      US -> UR : save(user with status = INACTIVE)
+      US -> SS : expireSessions(user)
+      US -> AU : record(USER_DEACTIVATED, actor, user)
+      US --> UC : User
+      UC --> A : 200 UserResponse
+    end
+  end
+end
+@enduml
