@@ -71,15 +71,15 @@ function LoginPage() {
         <p className={styles.subtitle}>Connectez-vous pour continuer</p>
 
         {sessionExpired && !formError && (
-            <p className={styles.info} role="status">
-              Votre session a expiré. Reconnectez-vous.
-            </p>
+          <p className={styles.info} role="status">
+            Votre session a expiré. Reconnectez-vous.
+          </p>
         )}
 
         {formError && (
-            <p className={styles.formError} role="alert">
-              {formError}
-            </p>
+          <p className={styles.formError} role="alert">
+            {formError}
+          </p>
         )}
 
         <label className={styles.label} htmlFor="email">
