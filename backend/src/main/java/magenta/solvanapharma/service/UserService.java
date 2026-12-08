@@ -22,13 +22,13 @@ public class UserService {
         return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
     }
 
-    public List<User> findFiltered(Role role, UserStatus status, Integer siteId, Integer businessPartnerId, Integer regionId) {
+    public List<User> findFiltered(Role role, UserStatus status, Long siteId, Long businessPartnerId, Long regionId) {
         return repository.findFiltered(role, status, siteId, businessPartnerId, regionId);
     }
 
     @Transactional
     public User createUser(User user) {
-        if (repository.findByEmail(user.getEmail()).isEmpty()){
+        if (repository.findByEmail(user.getEmail()).isEmpty()) {
             return repository.save(user);
         }
         throw new EmailAlreadyExistsException(user.getEmail());
@@ -50,9 +50,9 @@ public class UserService {
         existingUser.setPhone(user.getPhone());
         existingUser.setRole(user.getRole());
         existingUser.setStatus(user.getStatus());
-        existingUser.setIdSite(user.getIdSite());
-        existingUser.setIdBusinessPartner(user.getIdBusinessPartner());
-        existingUser.setIdRegion(user.getIdRegion());
+        existingUser.setSite(user.getSite());
+        existingUser.setBusinessPartner(user.getBusinessPartner());
+        existingUser.setRegion(user.getRegion());
 
         return repository.save(existingUser);
     }
@@ -64,5 +64,4 @@ public class UserService {
         }
         repository.deleteById(id);
     }
-
 }

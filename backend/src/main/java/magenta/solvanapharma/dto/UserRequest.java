@@ -32,7 +32,7 @@ public class UserRequest {
     @NotNull
     private Role role;
     private UserStatus status;
-    private Integer idSite;
-    private Integer idRegion;
-    private Integer idBusinessPartner;
+    private Long idSite;
+    private Long idRegion;
+    private Long idBusinessPartner;
 }

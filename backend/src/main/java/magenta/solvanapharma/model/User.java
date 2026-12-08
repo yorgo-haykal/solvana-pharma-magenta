@@ -42,11 +42,10 @@ public class User {
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
 
-    // TODO: add @ManyToOne and @JoinColumn once the Site and Supplier models are created
-    @Column(name = "id_site")
-    private Integer idSite;
-    @Column(name = "id_business_partner")
-    private Integer idBusinessPartner;
-    @Column(name = "id_region")
-    private Integer idRegion;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "id_site")
+    private Site site;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "id_business_partner")
+    private BusinessPartner businessPartner;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "id_region")
+    private Region region;
 }

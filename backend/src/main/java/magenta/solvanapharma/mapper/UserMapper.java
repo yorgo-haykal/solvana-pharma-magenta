@@ -1,11 +1,22 @@
 package magenta.solvanapharma.mapper;
 
+import lombok.AllArgsConstructor;
 import magenta.solvanapharma.dto.UserRequest;
 import magenta.solvanapharma.dto.UserResponse;
 import magenta.solvanapharma.model.User;
+import magenta.solvanapharma.repository.BusinessPartnerRepository;
+import magenta.solvanapharma.repository.RegionRepository;
+import magenta.solvanapharma.repository.SiteRepository;
+import org.springframework.stereotype.Component;
 
+@Component
+@AllArgsConstructor
 public class UserMapper {
-    public static User toEntity(UserRequest userRequest) {
+    private final SiteRepository siteRepository;
+    private final RegionRepository regionRepository;
+    private final BusinessPartnerRepository businessPartnerRepository;
+
+    public User toEntity(UserRequest userRequest) {
         User user = new User();
         user.setFirstName(userRequest.getFirstName());
         user.setLastName(userRequest.getLastName());
@@ -14,29 +25,31 @@ public class UserMapper {
         user.setPhone(userRequest.getPhone());
         user.setRole(userRequest.getRole());
         user.setStatus(userRequest.getStatus());
-        user.setIdSite(userRequest.getIdSite());
-        user.setIdBusinessPartner(userRequest.getIdBusinessPartner());
-        user.setIdRegion(userRequest.getIdRegion());
+        if (userRequest.getIdSite() != null)
+            user.setSite(siteRepository.getReferenceById(userRequest.getIdSite()));
+        if (userRequest.getIdRegion() != null)
+            user.setRegion(regionRepository.getReferenceById(userRequest.getIdRegion()));
+        if (userRequest.getIdBusinessPartner() != null)
+            user.setBusinessPartner(businessPartnerRepository.getReferenceById(userRequest.getIdBusinessPartner()));
 
         return user;
     }
 
-    public static UserResponse toResponse(User user) {
-        UserResponse userResponse = new UserResponse();
+    public UserResponse toResponse(User user) {
+        UserResponse response = new UserResponse();
+        response.setId(user.getId());
+        response.setFirstName(user.getFirstName());
+        response.setLastName(user.getLastName());
+        response.setEmail(user.getEmail());
+        response.setPhone(user.getPhone());
+        response.setRole(user.getRole());
+        response.setStatus(user.getStatus());
+        response.setCreationDate(user.getCreationDate());
+        response.setLastLogin(user.getLastLogin());
+        response.setIdSite(user.getSite() != null ? user.getSite().getId() : null);
+        response.setIdRegion(user.getRegion() != null ? user.getRegion().getId() : null);
+        response.setIdBusinessPartner(user.getBusinessPartner() != null ? user.getBusinessPartner().getId() : null);
 
-        userResponse.setId(user.getId());
-        userResponse.setEmail(user.getEmail());
-        userResponse.setLastName(user.getLastName());
-        userResponse.setFirstName(user.getFirstName());
-        userResponse.setRole(user.getRole());
-        userResponse.setStatus(user.getStatus());
-        userResponse.setPhone(user.getPhone());
-        userResponse.setCreationDate(user.getCreationDate());
-        userResponse.setLastLogin(user.getLastLogin());
-        userResponse.setIdBusinessPartner(user.getIdBusinessPartner());
-        userResponse.setIdRegion(user.getIdRegion());
-        userResponse.setIdSite(user.getIdSite());
-
-        return userResponse;
+        return response;
     }
 }

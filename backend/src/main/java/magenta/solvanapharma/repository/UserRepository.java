@@ -1,6 +1,5 @@
 package magenta.solvanapharma.repository;
 
-
 import magenta.solvanapharma.enums.Role;
 import magenta.solvanapharma.enums.UserStatus;
 import magenta.solvanapharma.model.User;
@@ -16,12 +15,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u WHERE (:role IS NULL OR u.role = :role) " +
             "AND (:status IS NULL OR u.status = :status) " +
-            "AND (:siteId IS NULL OR u.idSite = :siteId) " +
-            "AND (:regionId IS NULL OR u.idRegion = :regionId) " +
-            "AND (:businessPartnerId IS NULL OR u.idBusinessPartner = :businessPartnerId)")
+            "AND (:siteId IS NULL OR u.site.id = :siteId) " +
+            "AND (:regionId IS NULL OR u.region.id = :regionId) " +
+            "AND (:businessPartnerId IS NULL OR u.businessPartner.id = :businessPartnerId)")
     List<User> findFiltered(@Param("role") Role role,
                             @Param("status") UserStatus status,
-                            @Param("siteId") Integer siteId,
-                            @Param("businessPartnerId") Integer businessPartnerId,
-                            @Param("regionId") Integer regionId);
+                            @Param("siteId") Long siteId,
+                            @Param("businessPartnerId") Long businessPartnerId,
+                            @Param("regionId") Long regionId);
 }

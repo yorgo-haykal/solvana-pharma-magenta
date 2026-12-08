@@ -21,46 +21,47 @@ import java.util.List;
 @RequestMapping("/users")
 public class UserController {
     private final UserService service;
+    private final UserMapper mapper;
 
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAllUsers(@RequestParam(required = false) Role role,
                                                           @RequestParam(required = false) UserStatus status,
-                                                          @RequestParam(required = false) Integer siteId,
-                                                          @RequestParam(required = false) Integer businessPartnerId,
-                                                          @RequestParam(required = false) Integer regionId) {
+                                                          @RequestParam(required = false) Long siteId,
+                                                          @RequestParam(required = false) Long businessPartnerId,
+                                                          @RequestParam(required = false) Long regionId) {
         List<User> users = service.findFiltered(role, status, siteId, businessPartnerId, regionId);
         List<UserResponse> responses = users.stream()
-                .map(UserMapper::toResponse)
+                .map(mapper::toResponse)
                 .toList();
         return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long userId) {
-        User user =  service.findById(userId);
-        return ResponseEntity.ok(UserMapper.toResponse(user));
+        User user = service.findById(userId);
+        return ResponseEntity.ok(mapper.toResponse(user));
     }
 
     @PostMapping
     public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest userRequest) {
-        User createdUser = service.createUser(UserMapper.toEntity(userRequest));
+        User createdUser = service.createUser(mapper.toEntity(userRequest));
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(createdUser.getId())
                 .toUri();
 
-        return ResponseEntity.created(location).body(UserMapper.toResponse(createdUser));
+        return ResponseEntity.created(location).body(mapper.toResponse(createdUser));
     }
 
     @PutMapping("/{userId}")
     public ResponseEntity<UserResponse> updateUser(@PathVariable Long userId, @Valid @RequestBody UserRequest userRequest) {
-        User updatedUser = service.updateUser(userId, UserMapper.toEntity(userRequest));
-        return ResponseEntity.ok(UserMapper.toResponse(updatedUser));
+        User updatedUser = service.updateUser(userId, mapper.toEntity(userRequest));
+        return ResponseEntity.ok(mapper.toResponse(updatedUser));
     }
 
     @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long userId){
+    public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
         service.deleteUser(userId);
         return ResponseEntity.noContent().build();
     }
