@@ -29,9 +29,14 @@ export class ApiError extends Error {
 }
 
 let csrfToken: string | null = null
+let unauthorizedHandler: (() => void) | null = null
 
 export function setCsrfToken(token: string | null) {
   csrfToken = token
+}
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler
 }
 
 async function request<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
@@ -52,6 +57,9 @@ async function request<T>(path: string, method = 'GET', data?: unknown): Promise
   })
 
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/auth/')) {
+      unauthorizedHandler?.()
+    }
     const problem = await response.json().catch(() => null)
     throw new ApiError(response.status, problem)
   }

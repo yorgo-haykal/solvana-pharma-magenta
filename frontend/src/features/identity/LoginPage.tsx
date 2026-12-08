@@ -33,7 +33,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 function LoginPage() {
-  const { status, login } = useAuth()
+  const { status, login, sessionExpired } = useAuth()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -70,10 +70,16 @@ function LoginPage() {
         <h1 className={styles.title}>Solvana Pharma</h1>
         <p className={styles.subtitle}>Connectez-vous pour continuer</p>
 
+        {sessionExpired && !formError && (
+            <p className={styles.info} role="status">
+              Votre session a expiré. Reconnectez-vous.
+            </p>
+        )}
+
         {formError && (
-          <p className={styles.formError} role="alert">
-            {formError}
-          </p>
+            <p className={styles.formError} role="alert">
+              {formError}
+            </p>
         )}
 
         <label className={styles.label} htmlFor="email">

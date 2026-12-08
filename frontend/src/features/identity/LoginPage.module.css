@@ -80,3 +80,11 @@
   opacity: 0.6;
   cursor: wait;
 }
+
+.info {
+  margin: 0 0 8px;
+  padding: 10px;
+  background-color: #e1eff1;
+  color: #123b48;
+  border-radius: 6px;
+}

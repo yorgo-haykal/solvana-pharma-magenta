@@ -6,6 +6,7 @@ export type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
 export interface AuthContextValue {
   user: User | null
   status: AuthStatus
+  sessionExpired: boolean
   login(credentials: LoginRequest): Promise<void>
   logout(): Promise<void>
 }
