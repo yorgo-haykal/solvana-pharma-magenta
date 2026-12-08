@@ -25,12 +25,15 @@ public class UserMapper {
         user.setPhone(userRequest.getPhone());
         user.setRole(userRequest.getRole());
         user.setStatus(userRequest.getStatus());
-        if (userRequest.getIdSite() != null)
+        if (userRequest.getIdSite() != null) {
             user.setSite(siteRepository.getReferenceById(userRequest.getIdSite()));
-        if (userRequest.getIdRegion() != null)
+        }
+        if (userRequest.getIdRegion() != null) {
             user.setRegion(regionRepository.getReferenceById(userRequest.getIdRegion()));
-        if (userRequest.getIdBusinessPartner() != null)
+        }
+        if (userRequest.getIdBusinessPartner() != null) {
             user.setBusinessPartner(businessPartnerRepository.getReferenceById(userRequest.getIdBusinessPartner()));
+        }
 
         return user;
     }
