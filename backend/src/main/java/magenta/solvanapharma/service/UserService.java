@@ -1,6 +1,7 @@
 package magenta.solvanapharma.service;
 
 import lombok.AllArgsConstructor;
+import magenta.solvanapharma.exception.EmailAlreadyExistsException;
 import magenta.solvanapharma.exception.UserNotFoundException;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.UserRepository;
@@ -25,13 +26,20 @@ public class UserService {
 
     @Transactional
     public User createUser(User user) {
-        return repository.save(user);
+        if (repository.findByEmail(user.getEmail()).isEmpty()){
+            return repository.save(user);
+        }
+        throw new EmailAlreadyExistsException(user.getEmail());
     }
 
     @Transactional
     public User updateUser(Long id, User user) {
         User existingUser = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
+
+        repository.findByEmail(user.getEmail())
+                .filter(found -> !found.getId().equals(id))
+                .ifPresent(found -> { throw new EmailAlreadyExistsException(user.getEmail()); });
 
         existingUser.setFirstName(user.getFirstName());
         existingUser.setLastName(user.getLastName());

@@ -24,4 +24,9 @@ public class ApiExceptionHandler {
 
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, details);
     }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ProblemDetail handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
 }
