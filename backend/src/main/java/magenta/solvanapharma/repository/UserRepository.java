@@ -16,8 +16,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u WHERE (:role IS NULL OR u.role = :role) " +
             "AND (:status IS NULL OR u.status = :status) " +
-            "AND (:siteId IS NULL OR u.idSite = :siteId)")
+            "AND (:siteId IS NULL OR u.idSite = :siteId) " +
+            "AND (:regionId IS NULL OR u.idRegion = :regionId) " +
+            "AND (:businessPartnerId IS NULL OR u.idBusinessPartner = :businessPartnerId)")
     List<User> findFiltered(@Param("role") Role role,
                             @Param("status") UserStatus status,
-                            @Param("siteId") Integer siteId);
+                            @Param("siteId") Integer siteId,
+                            @Param("businessPartnerId") Integer businessPartnerId,
+                            @Param("regionId") Integer regionId);
 }

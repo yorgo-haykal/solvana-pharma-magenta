@@ -18,16 +18,12 @@ import java.util.List;
 public class UserService {
     private final UserRepository repository;
 
-    public List<User> findAll() {
-        return repository.findAll();
-    }
-
     public User findById(Long id) {
         return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
     }
 
-    public List<User> findFiltered(Role role, UserStatus status, Integer siteId) {
-        return repository.findFiltered(role, status, siteId);
+    public List<User> findFiltered(Role role, UserStatus status, Integer siteId, Integer businessPartnerId, Integer regionId) {
+        return repository.findFiltered(role, status, siteId, businessPartnerId, regionId);
     }
 
     @Transactional
@@ -55,7 +51,8 @@ public class UserService {
         existingUser.setRole(user.getRole());
         existingUser.setStatus(user.getStatus());
         existingUser.setIdSite(user.getIdSite());
-        existingUser.setIdSupplier(user.getIdSupplier());
+        existingUser.setIdBusinessPartner(user.getIdBusinessPartner());
+        existingUser.setIdRegion(user.getIdRegion());
 
         return repository.save(existingUser);
     }

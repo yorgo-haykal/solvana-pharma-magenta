@@ -45,6 +45,8 @@ public class User {
     // TODO: add @ManyToOne and @JoinColumn once the Site and Supplier models are created
     @Column(name = "id_site")
     private Integer idSite;
-    @Column(name = "id_supplier")
-    private Integer idSupplier;
+    @Column(name = "id_business_partner")
+    private Integer idBusinessPartner;
+    @Column(name = "id_region")
+    private Integer idRegion;
 }

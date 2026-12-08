@@ -22,5 +22,6 @@ public class UserResponse {
     private LocalDateTime creationDate;
     private LocalDateTime lastLogin;
     private Integer idSite;
-    private Integer idSupplier;
+    private Integer idRegion;
+    private Integer idBusinessPartner;
 }

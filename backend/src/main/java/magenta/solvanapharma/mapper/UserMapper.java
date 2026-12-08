@@ -15,7 +15,8 @@ public class UserMapper {
         user.setRole(userRequest.getRole());
         user.setStatus(userRequest.getStatus());
         user.setIdSite(userRequest.getIdSite());
-        user.setIdSupplier(userRequest.getIdSupplier());
+        user.setIdBusinessPartner(userRequest.getIdBusinessPartner());
+        user.setIdRegion(userRequest.getIdRegion());
 
         return user;
     }
@@ -32,7 +33,8 @@ public class UserMapper {
         userResponse.setPhone(user.getPhone());
         userResponse.setCreationDate(user.getCreationDate());
         userResponse.setLastLogin(user.getLastLogin());
-        userResponse.setIdSupplier(user.getIdSupplier());
+        userResponse.setIdBusinessPartner(user.getIdBusinessPartner());
+        userResponse.setIdRegion(user.getIdRegion());
         userResponse.setIdSite(user.getIdSite());
 
         return userResponse;

@@ -25,8 +25,10 @@ public class UserController {
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAllUsers(@RequestParam(required = false) Role role,
                                                           @RequestParam(required = false) UserStatus status,
-                                                          @RequestParam(required = false) Integer siteId) {
-        List<User> users = service.findFiltered(role, status, siteId);
+                                                          @RequestParam(required = false) Integer siteId,
+                                                          @RequestParam(required = false) Integer businessPartnerId,
+                                                          @RequestParam(required = false) Integer regionId) {
+        List<User> users = service.findFiltered(role, status, siteId, businessPartnerId, regionId);
         List<UserResponse> responses = users.stream()
                 .map(UserMapper::toResponse)
                 .toList();

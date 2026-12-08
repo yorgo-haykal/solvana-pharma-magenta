@@ -33,5 +33,6 @@ public class UserRequest {
     private Role role;
     private UserStatus status;
     private Integer idSite;
-    private Integer idSupplier;
+    private Integer idRegion;
+    private Integer idBusinessPartner;
 }
