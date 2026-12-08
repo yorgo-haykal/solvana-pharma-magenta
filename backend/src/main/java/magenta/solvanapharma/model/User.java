@@ -42,8 +42,10 @@ public class User {
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
 
-    @Column(name = "id_site")
-    private Integer idSite;
-    @Column(name = "id_supplier")
-    private Integer idSupplier;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "id_site")
+    private Site site;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "id_business_partner")
+    private BusinessPartner businessPartner;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "id_region")
+    private Region region;
 }

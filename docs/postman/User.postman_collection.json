@@ -48,6 +48,23 @@
           "port": "8080",
           "path": [
             "users"
+          ],
+          "query": [
+            {
+              "key": "role",
+              "value": "ADMIN",
+              "disabled": true
+            },
+            {
+              "key": "idSite",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "PENDING",
+              "disabled": true
+            }
           ]
         }
       },
@@ -59,7 +76,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:8080/users/1",
+          "raw": "http://localhost:8080/users/2",
           "protocol": "http",
           "host": [
             "localhost"
@@ -67,7 +84,7 @@
           "port": "8080",
           "path": [
             "users",
-            "1"
+            "2"
           ]
         }
       },
@@ -108,7 +125,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:8080/users/1",
+          "raw": "http://localhost:8080/users/2",
           "protocol": "http",
           "host": [
             "localhost"
@@ -116,7 +133,7 @@
           "port": "8080",
           "path": [
             "users",
-            "1"
+            "2"
           ]
         }
       },
