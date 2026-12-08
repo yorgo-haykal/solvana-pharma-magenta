@@ -1,0 +1,53 @@
+@startuml sequence-create-account
+skinparam shadowing false
+skinparam defaultFontSize 12
+title Identity - Create an account (POST /api/v1/users)
+autonumber
+
+actor "Admin (browser)" as A
+participant "Spring Security\nfilters" as F
+participant "UserController" as UC
+participant "UserService" as US
+participant "UserRepository" as UR
+participant "Region / Site /\nBusinessPartner\nRepositories" as SR
+participant "PasswordEncoder\n(BCrypt)" as PE
+participant "AuditService" as AU
+
+A -> F : POST /api/v1/users {email, role, scope...} + CSRF
+alt not authenticated
+  F --> A : 401
+else authenticated but not ADMIN
+  F --> A : 403
+else ADMIN
+  F -> UC : create(request)
+  UC -> UC : Bean Validation
+  UC -> US : createUser(request)
+  US -> UR : existsByEmail(email)
+  UR --> US : boolean
+  alt email already used
+    US --> UC : EmailAlreadyUsedException
+    UC --> A : 409 Problem Details
+  else email free
+    US -> SR : load scope (Region / Site / BusinessPartner)
+    SR --> US : scope entity
+    alt scope does not match role
+      note right of US
+        planner -> Region
+        pharmacist -> Site
+        external partner -> BusinessPartner
+        Admin, Quality -> no scope
+      end note
+      US --> UC : InvalidScopeException
+      UC --> A : 422 Problem Details
+    else scope matches role
+      US -> PE : encode(temporaryPassword)
+      PE --> US : hash
+      US -> UR : save(user)
+      UR --> US : User
+      US -> AU : record(USER_CREATED, actor, user)
+      US --> UC : User
+      UC --> A : 201 UserResponse + Location header
+    end
+  end
+end
+@enduml
