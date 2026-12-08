@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import magenta.solvanapharma.enums.SiteType;
 
 @Entity
 @Getter
@@ -32,4 +33,6 @@ public abstract class Site {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_region", nullable = false)
     private Region region;
+
+    public abstract SiteType getSiteType();
 }

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import magenta.solvanapharma.enums.SiteType;
 
 @Entity
 @Getter
@@ -15,4 +16,9 @@ public class DistributionCenter extends Site {
     private Integer capacity;
     @Column(name = "cold_storage")
     private Boolean coldStorage;
+
+    @Override
+    public SiteType getSiteType() {
+        return SiteType.DISTRIBUTION_CENTER;
+    }
 }
