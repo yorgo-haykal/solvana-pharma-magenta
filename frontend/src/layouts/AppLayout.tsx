@@ -1,22 +1,16 @@
 import { NavLink, Outlet } from 'react-router'
+import { useAuth } from '../features/identity/useAuth'
+import { navItems } from '../routes/navigation'
 import styles from './AppLayout.module.css'
 
-const navItems = [
-  { to: '/', label: 'Dashboard' },
-  { to: '/inventory', label: 'Stocks' },
-  { to: '/orders', label: 'Commandes' },
-  { to: '/shipments', label: 'Expéditions' },
-  { to: '/quality', label: 'Qualité' },
-  { to: '/masterdata', label: 'Référentiels' },
-  { to: '/users', label: 'Utilisateurs' },
-]
-
 function AppLayout() {
+  const { user } = useAuth()
+  const visibleItems = navItems.filter((item) => user && item.roles.includes(user.role))
   return (
     <div className={styles.shell}>
       <nav className={styles.sidebar}>
         <p className={styles.brand}>Solvana Pharma</p>
-        {navItems.map((item) => (
+        {visibleItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
