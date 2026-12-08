@@ -9,6 +9,8 @@ import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import java.util.Locale;
 
 import java.util.List;
 
@@ -17,6 +19,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class UserService {
     private final UserRepository repository;
+    private final PasswordEncoder passwordEncoder;
 
     public User findById(Long id) {
         return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
@@ -28,7 +31,9 @@ public class UserService {
 
     @Transactional
     public User createUser(User user) {
+        user.setEmail(user.getEmail().trim().toLowerCase(Locale.ROOT));
         if (repository.findByEmail(user.getEmail()).isEmpty()) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
             return repository.save(user);
         }
         throw new EmailAlreadyExistsException(user.getEmail());
@@ -36,6 +41,7 @@ public class UserService {
 
     @Transactional
     public User updateUser(Long id, User user) {
+        user.setEmail(user.getEmail().trim().toLowerCase(Locale.ROOT));
         User existingUser = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 
@@ -46,7 +52,6 @@ public class UserService {
         existingUser.setFirstName(user.getFirstName());
         existingUser.setLastName(user.getLastName());
         existingUser.setEmail(user.getEmail());
-        existingUser.setPassword(user.getPassword());
         existingUser.setPhone(user.getPhone());
         existingUser.setRole(user.getRole());
         existingUser.setStatus(user.getStatus());
