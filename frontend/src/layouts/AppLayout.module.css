@@ -39,3 +39,35 @@
   flex: 1;
   padding: 32px;
 }
+
+.userBox {
+  margin-top: auto;
+  padding: 16px 8px 0;
+  border-top: 1px solid #1d4f5e;
+}
+
+.userName {
+  margin: 0;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.userRole {
+  margin: 4px 0 12px;
+  color: #c8dce0;
+  font-size: 0.875rem;
+}
+
+.logout {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #c8dce0;
+  border-radius: 6px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.logout:hover {
+  background-color: #1d4f5e;
+}
