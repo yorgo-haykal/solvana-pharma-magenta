@@ -1,6 +1,8 @@
 package magenta.solvanapharma.service;
 
 import lombok.AllArgsConstructor;
+import magenta.solvanapharma.enums.Role;
+import magenta.solvanapharma.enums.UserStatus;
 import magenta.solvanapharma.exception.EmailAlreadyExistsException;
 import magenta.solvanapharma.exception.UserNotFoundException;
 import magenta.solvanapharma.model.User;
@@ -22,6 +24,10 @@ public class UserService {
 
     public User findById(Long id) {
         return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+    }
+
+    public List<User> findFiltered(Role role, UserStatus status, Integer siteId) {
+        return repository.findFiltered(role, status, siteId);
     }
 
     @Transactional

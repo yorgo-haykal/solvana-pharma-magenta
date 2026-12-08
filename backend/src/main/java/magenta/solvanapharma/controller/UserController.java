@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import magenta.solvanapharma.dto.UserRequest;
 import magenta.solvanapharma.dto.UserResponse;
+import magenta.solvanapharma.enums.Role;
+import magenta.solvanapharma.enums.UserStatus;
 import magenta.solvanapharma.mapper.UserMapper;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.service.UserService;
@@ -21,8 +23,10 @@ public class UserController {
     private final UserService service;
 
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-        List<User> users = service.findAll();
+    public ResponseEntity<List<UserResponse>> getAllUsers(@RequestParam(required = false) Role role,
+                                                          @RequestParam(required = false) UserStatus status,
+                                                          @RequestParam(required = false) Integer siteId) {
+        List<User> users = service.findFiltered(role, status, siteId);
         List<UserResponse> responses = users.stream()
                 .map(UserMapper::toResponse)
                 .toList();
