@@ -42,6 +42,7 @@ public class User {
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
 
+    // TODO: add @ManyToOne and @JoinColumn once the Site and Supplier models are created
     @Column(name = "id_site")
     private Integer idSite;
     @Column(name = "id_supplier")
