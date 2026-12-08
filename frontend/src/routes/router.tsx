@@ -1,8 +1,13 @@
 import { createBrowserRouter } from 'react-router'
 import AppLayout from '../layouts/AppLayout'
 import ComingSoon from '../components/ComingSoon'
+import LoginPage from '../features/identity/LoginPage'
 
 export const router = createBrowserRouter([
+  {
+    path: '/login',
+    element: <LoginPage />,
+  },
   {
     path: '/',
     element: <AppLayout />,
