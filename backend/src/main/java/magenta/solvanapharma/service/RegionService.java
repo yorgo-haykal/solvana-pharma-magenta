@@ -1,6 +1,7 @@
 package magenta.solvanapharma.service;
 
 import lombok.RequiredArgsConstructor;
+import magenta.solvanapharma.exception.ResourceNotFoundException;
 import magenta.solvanapharma.model.Region;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.RegionRepository;
@@ -31,6 +32,17 @@ public class RegionService {
         return visible.stream()
                 .filter(region -> region.isActive() == active)
                 .toList();
+    }
+
+    public Region findVisibleById(User caller, Long id) {
+        Region region = regionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Region", id));
+        boolean visible = findVisibleTo(caller, null).stream()
+                .anyMatch(candidate -> candidate.getId().equals(region.getId()));
+        if (!visible) {
+            throw new AccessDeniedException("Region " + id + " is outside your scope");
+        }
+        return region;
     }
 
     private List<Region> singleOrEmpty(Region region) {
