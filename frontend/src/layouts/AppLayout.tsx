@@ -1,22 +1,18 @@
 import { NavLink, Outlet } from 'react-router'
+import { ROLE_LABELS } from '../features/identity/roleLabels'
+import { useAuth } from '../features/identity/useAuth'
+import { navItems } from '../routes/navigation'
 import styles from './AppLayout.module.css'
 
-const navItems = [
-  { to: '/', label: 'Dashboard' },
-  { to: '/inventory', label: 'Stocks' },
-  { to: '/orders', label: 'Commandes' },
-  { to: '/shipments', label: 'Expéditions' },
-  { to: '/quality', label: 'Qualité' },
-  { to: '/masterdata', label: 'Référentiels' },
-  { to: '/users', label: 'Utilisateurs' },
-]
-
 function AppLayout() {
+  const { user, logout } = useAuth()
+  const visibleItems = navItems.filter((item) => user && item.roles.includes(user.role))
+
   return (
     <div className={styles.shell}>
       <nav className={styles.sidebar}>
         <p className={styles.brand}>Solvana Pharma</p>
-        {navItems.map((item) => (
+        {visibleItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -28,6 +24,17 @@ function AppLayout() {
             {item.label}
           </NavLink>
         ))}
+        {user && (
+          <div className={styles.userBox}>
+            <p className={styles.userName}>
+              {user.firstName} {user.lastName}
+            </p>
+            <p className={styles.userRole}>{ROLE_LABELS[user.role]}</p>
+            <button type="button" className={styles.logout} onClick={() => void logout()}>
+              Sign out
+            </button>
+          </div>
+        )}
       </nav>
       <main className={styles.content}>
         <Outlet />

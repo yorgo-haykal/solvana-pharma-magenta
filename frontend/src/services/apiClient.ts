@@ -1,37 +1,67 @@
 const API_BASE_URL = '/api/v1'
+const CSRF_HEADER = 'X-XSRF-TOKEN'
+const METHODS_NEEDING_CSRF = ['POST', 'PUT', 'PATCH', 'DELETE']
 
-export interface ApiErrorBody {
-  code?: string
-  message?: string
-  fieldErrors?: Record<string, string>
-  traceId?: string
+export interface FieldViolation {
+  field: string
+  message: string
+}
+
+export interface ProblemDetail {
+  type?: string
+  title: string
+  status: number
+  detail?: string
+  instance?: string
+  violations?: FieldViolation[]
 }
 
 export class ApiError extends Error {
   readonly status: number
-  readonly body: ApiErrorBody | null
+  readonly problem: ProblemDetail | null
 
-  constructor(status: number, body: ApiErrorBody | null) {
-    super(body?.message ?? `Request failed with status ${status}`)
+  constructor(status: number, problem: ProblemDetail | null) {
+    super(problem?.detail ?? problem?.title ?? `Request failed with status ${status}`)
     this.name = 'ApiError'
     this.status = status
-    this.body = body
+    this.problem = problem
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+let csrfToken: string | null = null
+let unauthorizedHandler: (() => void) | null = null
+
+export function setCsrfToken(token: string | null) {
+  csrfToken = token
+}
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler
+}
+
+async function request<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
+  const headers = new Headers()
+
+  if (data !== undefined) {
+    headers.set('Content-Type', 'application/json')
+  }
+  if (csrfToken && METHODS_NEEDING_CSRF.includes(method)) {
+    headers.set(CSRF_HEADER, csrfToken)
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
+    method,
+    headers,
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
+    body: data === undefined ? undefined : JSON.stringify(data),
   })
 
   if (!response.ok) {
-    const body = await response.json().catch(() => null)
-    throw new ApiError(response.status, body)
+    if (response.status === 401 && !path.startsWith('/auth/')) {
+      unauthorizedHandler?.()
+    }
+    const problem = await response.json().catch(() => null)
+    throw new ApiError(response.status, problem)
   }
 
   if (response.status === 204) {
@@ -43,9 +73,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const apiClient = {
   get: <T>(path: string) => request<T>(path),
-  post: <T>(path: string, data?: unknown) =>
-    request<T>(path, { method: 'POST', body: JSON.stringify(data) }),
-  patch: <T>(path: string, data?: unknown) =>
-    request<T>(path, { method: 'PATCH', body: JSON.stringify(data) }),
-  delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
+  post: <T>(path: string, data?: unknown) => request<T>(path, 'POST', data),
+  put: <T>(path: string, data?: unknown) => request<T>(path, 'PUT', data),
+  patch: <T>(path: string, data?: unknown) => request<T>(path, 'PATCH', data),
+  delete: <T>(path: string) => request<T>(path, 'DELETE'),
 }
