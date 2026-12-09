@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class UserResponse {
+
     private Long id;
     private String lastName;
     private String firstName;
@@ -19,9 +20,9 @@ public class UserResponse {
     private String phone;
     private Role role;
     private UserStatus status;
-    private LocalDateTime creationDate;
-    private LocalDateTime lastLogin;
-    private Long idSite;
-    private Long idRegion;
-    private Long idBusinessPartner;
+    private LocalDateTime createdAt;
+    private LocalDateTime lastLoginAt;
+    private Long siteId;
+    private Long regionId;
+    private Long businessPartnerId;
 }
