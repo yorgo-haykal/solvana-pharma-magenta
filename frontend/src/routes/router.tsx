@@ -14,7 +14,7 @@ export const router = createBrowserRouter([
         path: '/',
         element: <AppLayout />,
         children: [
-          { index: true, element: <ComingSoon title="Accueil" /> },
+          { index: true, element: <ComingSoon title="Home" /> },
           {
             path: 'dashboard',
             element: (
@@ -35,7 +35,7 @@ export const router = createBrowserRouter([
             path: 'orders',
             element: (
               <ProtectedRoute allowedRoles={ROUTE_ROLES.orders}>
-                <ComingSoon title="Commandes" />
+                <ComingSoon title="Orders" />
               </ProtectedRoute>
             ),
           },
@@ -43,7 +43,7 @@ export const router = createBrowserRouter([
             path: 'shipments',
             element: (
               <ProtectedRoute allowedRoles={ROUTE_ROLES.shipments}>
-                <ComingSoon title="Expéditions" />
+                <ComingSoon title="Shipments" />
               </ProtectedRoute>
             ),
           },
@@ -51,7 +51,7 @@ export const router = createBrowserRouter([
             path: 'quality',
             element: (
               <ProtectedRoute allowedRoles={ROUTE_ROLES.quality}>
-                <ComingSoon title="Qualité" />
+                <ComingSoon title="Quality" />
               </ProtectedRoute>
             ),
           },
@@ -59,7 +59,7 @@ export const router = createBrowserRouter([
             path: 'masterdata',
             element: (
               <ProtectedRoute allowedRoles={ROUTE_ROLES.masterdata}>
-                <ComingSoon title="Référentiels" />
+                <ComingSoon title="Master Data" />
               </ProtectedRoute>
             ),
           },
@@ -67,11 +67,11 @@ export const router = createBrowserRouter([
             path: 'users',
             element: (
               <ProtectedRoute allowedRoles={ROUTE_ROLES.users}>
-                <ComingSoon title="Utilisateurs" />
+                <ComingSoon title="Users" />
               </ProtectedRoute>
             ),
           },
-          { path: '*', element: <ComingSoon title="Page introuvable" /> },
+          { path: '*', element: <ComingSoon title="Page not found" /> },
         ],
       },
     ],

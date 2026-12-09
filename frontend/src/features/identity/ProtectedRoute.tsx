@@ -13,7 +13,7 @@ function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) {
   const location = useLocation()
 
   if (status === 'loading') {
-    return <p>Chargement…</p>
+    return <p>Loading…</p>
   }
 
   if (!user) {
@@ -23,8 +23,8 @@ function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) {
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
       <section>
-        <h1>Accès refusé</h1>
-        <p>Vous n'avez pas les droits pour voir cette page.</p>
+        <h1>Access denied</h1>
+        <p>You do not have permission to view this page.</p>
       </section>
     )
   }

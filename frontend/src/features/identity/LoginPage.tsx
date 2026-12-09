@@ -14,22 +14,22 @@ interface FieldErrors {
 function validate(email: string, password: string): FieldErrors {
   const errors: FieldErrors = {}
   if (!email.trim()) {
-    errors.email = "L'email est obligatoire."
+    errors.email = "Email is required."
   } else if (!EMAIL_PATTERN.test(email.trim())) {
-    errors.email = "L'email n'est pas valide."
+    errors.email = "Email is not valid."
   }
   if (!password) {
-    errors.password = 'Le mot de passe est obligatoire.'
+    errors.password = 'Password is required.'
   }
   return errors
 }
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.status === 401) return 'Email ou mot de passe incorrect.'
-    if (error.status === 403) return "Votre compte n'est pas actif. Contactez un administrateur."
+    if (error.status === 401) return 'Incorrect email or password.'
+    if (error.status === 403) return "Your account is not active. Please contact an administrator."
   }
-  return 'Connexion impossible pour le moment. Réessayez plus tard.'
+  return 'Unable to connect at the moment. Please try again later.'
 }
 
 function LoginPage() {
@@ -68,11 +68,11 @@ function LoginPage() {
     <main className={styles.page}>
       <form className={styles.card} onSubmit={handleSubmit} noValidate>
         <h1 className={styles.title}>Solvana Pharma</h1>
-        <p className={styles.subtitle}>Connectez-vous pour continuer</p>
+        <p className={styles.subtitle}>Connect to continue</p>
 
         {sessionExpired && !formError && (
           <p className={styles.info} role="status">
-            Votre session a expiré. Reconnectez-vous.
+            Your session has expired. Please log in again.
           </p>
         )}
 
@@ -102,7 +102,7 @@ function LoginPage() {
         )}
 
         <label className={styles.label} htmlFor="password">
-          Mot de passe
+          Password
         </label>
         <input
           id="password"
@@ -121,7 +121,7 @@ function LoginPage() {
         )}
 
         <button type="submit" className={styles.button} disabled={submitting}>
-          {submitting ? 'Connexion…' : 'Se connecter'}
+          {submitting ? 'Connecting…' : 'Log in'}
         </button>
       </form>
     </main>

@@ -31,7 +31,7 @@ function AppLayout() {
             </p>
             <p className={styles.userRole}>{ROLE_LABELS[user.role]}</p>
             <button type="button" className={styles.logout} onClick={() => void logout()}>
-              Se déconnecter
+                Sign out
             </button>
           </div>
         )}

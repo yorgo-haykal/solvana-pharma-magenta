@@ -20,12 +20,12 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-  { to: '/', label: 'Accueil', roles: ROUTE_ROLES.home },
+  { to: '/', label: 'Home', roles: ROUTE_ROLES.home },
   { to: '/dashboard', label: 'Dashboard', roles: ROUTE_ROLES.dashboard },
   { to: '/inventory', label: 'Stocks', roles: ROUTE_ROLES.inventory },
-  { to: '/orders', label: 'Commandes', roles: ROUTE_ROLES.orders },
-  { to: '/shipments', label: 'Expéditions', roles: ROUTE_ROLES.shipments },
-  { to: '/quality', label: 'Qualité', roles: ROUTE_ROLES.quality },
-  { to: '/masterdata', label: 'Référentiels', roles: ROUTE_ROLES.masterdata },
-  { to: '/users', label: 'Utilisateurs', roles: ROUTE_ROLES.users },
+  { to: '/orders', label: 'Orders', roles: ROUTE_ROLES.orders },
+  { to: '/shipments', label: 'Shipments', roles: ROUTE_ROLES.shipments },
+  { to: '/quality', label: 'Quality', roles: ROUTE_ROLES.quality },
+  { to: '/masterdata', label: 'Master Data', roles: ROUTE_ROLES.masterdata },
+  { to: '/users', label: 'Users', roles: ROUTE_ROLES.users },
 ]
