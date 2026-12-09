@@ -2,6 +2,7 @@ package magenta.solvanapharma.service;
 
 import lombok.RequiredArgsConstructor;
 import magenta.solvanapharma.enums.SiteType;
+import magenta.solvanapharma.exception.ResourceNotFoundException;
 import magenta.solvanapharma.model.Site;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.SiteRepository;
@@ -34,5 +35,16 @@ public class SiteService {
                 .filter(site -> type == null || site.getSiteType() == type)
                 .filter(site -> active == null || site.isActive() == active)
                 .toList();
+    }
+
+    public Site findVisibleById(User caller, Long id) {
+        Site site = siteRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Site", id));
+        boolean visible = findVisibleTo(caller, null, null, null).stream()
+                .anyMatch(candidate -> candidate.getId().equals(site.getId()));
+        if (!visible) {
+            throw new AccessDeniedException("Site " + id + " is outside your scope");
+        }
+        return site;
     }
 }
