@@ -14,9 +14,9 @@ interface FieldErrors {
 function validate(email: string, password: string): FieldErrors {
   const errors: FieldErrors = {}
   if (!email.trim()) {
-    errors.email = "Email is required."
+    errors.email = 'Email is required.'
   } else if (!EMAIL_PATTERN.test(email.trim())) {
-    errors.email = "Email is not valid."
+    errors.email = 'Email is not valid.'
   }
   if (!password) {
     errors.password = 'Password is required.'
@@ -27,7 +27,7 @@ function validate(email: string, password: string): FieldErrors {
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return 'Incorrect email or password.'
-    if (error.status === 403) return "Your account is not active. Please contact an administrator."
+    if (error.status === 403) return 'Your account is not active. Please contact an administrator.'
   }
   return 'Unable to connect at the moment. Please try again later.'
 }
