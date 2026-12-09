@@ -1,0 +1,90 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  background-color: #ffffff;
+  border: 1px solid #dce5e9;
+  border-radius: 10px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  color: #123b48;
+  font-size: 1.6rem;
+}
+
+.subtitle {
+  margin: 0 0 16px;
+  color: #526674;
+}
+
+.label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.input {
+  padding: 10px;
+  border: 1px solid #b8c7cd;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.input:focus {
+  outline: 2px solid #086c72;
+  border-color: #086c72;
+}
+
+.input[aria-invalid='true'] {
+  border-color: #a3302a;
+}
+
+.fieldError {
+  margin: 0;
+  color: #a3302a;
+  font-size: 0.875rem;
+}
+
+.formError {
+  margin: 0 0 8px;
+  padding: 10px;
+  background-color: #f8e3e1;
+  color: #a3302a;
+  border-radius: 6px;
+}
+
+.button {
+  margin-top: 16px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #123b48;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.info {
+  margin: 0 0 8px;
+  padding: 10px;
+  background-color: #e1eff1;
+  color: #123b48;
+  border-radius: 6px;
+}

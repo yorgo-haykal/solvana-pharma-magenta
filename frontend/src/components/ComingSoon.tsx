@@ -6,7 +6,7 @@ function ComingSoon({ title }: ComingSoonProps) {
   return (
     <section>
       <h1>{title}</h1>
-      <p>Cette page sera disponible dans un prochain bloc.</p>
+      <p>This page will be available in a later block.</p>
     </section>
   )
 }
