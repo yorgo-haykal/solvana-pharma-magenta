@@ -1,6 +1,12 @@
 package magenta.solvanapharma.controller;
 
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import magenta.solvanapharma.dto.UserRequest;
+import magenta.solvanapharma.dto.UserResponse;
+import magenta.solvanapharma.enums.Role;
+import magenta.solvanapharma.enums.UserStatus;
+import magenta.solvanapharma.mapper.UserMapper;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.service.UserService;
 import org.springframework.http.ResponseEntity;
@@ -15,39 +21,47 @@ import java.util.List;
 @RequestMapping("/users")
 public class UserController {
     private final UserService service;
+    private final UserMapper mapper;
 
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> users = service.findAll();
-        return ResponseEntity.ok(users);
+    public ResponseEntity<List<UserResponse>> getAllUsers(@RequestParam(required = false) Role role,
+                                                          @RequestParam(required = false) UserStatus status,
+                                                          @RequestParam(required = false) Long siteId,
+                                                          @RequestParam(required = false) Long businessPartnerId,
+                                                          @RequestParam(required = false) Long regionId) {
+        List<User> users = service.findFiltered(role, status, siteId, businessPartnerId, regionId);
+        List<UserResponse> responses = users.stream()
+                .map(mapper::toResponse)
+                .toList();
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<User> getUserById(@PathVariable Long userId) {
-        User user =  service.findById(userId);
-        return ResponseEntity.ok(user);
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long userId) {
+        User user = service.findById(userId);
+        return ResponseEntity.ok(mapper.toResponse(user));
     }
 
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody User user) {
-        User createdUser = service.createUser(user);
+    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest userRequest) {
+        User createdUser = service.createUser(mapper.toEntity(userRequest));
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(createdUser.getId())
                 .toUri();
 
-        return ResponseEntity.created(location).body(createdUser);
+        return ResponseEntity.created(location).body(mapper.toResponse(createdUser));
     }
 
     @PutMapping("/{userId}")
-    public ResponseEntity<User> updateUser(@PathVariable Long userId, @RequestBody User user) {
-        User updatedUser = service.updateUser(userId, user);
-        return ResponseEntity.ok(updatedUser);
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long userId, @Valid @RequestBody UserRequest userRequest) {
+        User updatedUser = service.updateUser(userId, mapper.toEntity(userRequest));
+        return ResponseEntity.ok(mapper.toResponse(updatedUser));
     }
 
     @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long userId){
+    public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
         service.deleteUser(userId);
         return ResponseEntity.noContent().build();
     }
