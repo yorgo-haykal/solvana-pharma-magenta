@@ -47,11 +47,20 @@ public class UserMapper {
         response.setPhone(user.getPhone());
         response.setRole(user.getRole());
         response.setStatus(user.getStatus());
-        response.setCreationDate(user.getCreationDate());
-        response.setLastLogin(user.getLastLogin());
-        response.setIdSite(user.getSite() != null ? user.getSite().getId() : null);
-        response.setIdRegion(user.getRegion() != null ? user.getRegion().getId() : null);
-        response.setIdBusinessPartner(user.getBusinessPartner() != null ? user.getBusinessPartner().getId() : null);
+        response.setCreatedAt(user.getCreationDate());
+        response.setLastLoginAt(user.getLastLogin());
+        response.setSiteId(
+                user.getSite() != null
+                        ? user.getSite().getId() : null
+        );
+        response.setRegionId(
+                user.getRegion() != null
+                        ? user.getRegion().getId() : null
+        );
+        response.setBusinessPartnerId(
+                user.getBusinessPartner() != null
+                        ? user.getBusinessPartner().getId() : null
+        );
 
         return response;
     }

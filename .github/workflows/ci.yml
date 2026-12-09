@@ -21,13 +21,13 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: solvana_pharma
+          POSTGRES_DB: solvana_pharma_test
           POSTGRES_USER: solvana_user
           POSTGRES_PASSWORD: ci_only_password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U solvana_user -d solvana_pharma"
+          --health-cmd "pg_isready -U solvana_user -d solvana_pharma_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -35,7 +35,8 @@ jobs:
     env:
       POSTGRES_HOST: localhost
       POSTGRES_PORT: '5432'
-      POSTGRES_DB: solvana_pharma
+      POSTGRES_DB: solvana_pharma_test
+      POSTGRES_TEST_DB: solvana_pharma_test
       POSTGRES_USER: solvana_user
       POSTGRES_PASSWORD: ci_only_password
 

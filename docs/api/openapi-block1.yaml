@@ -33,7 +33,12 @@ paths:
     get:
       tags: [Auth]
       summary: Get the CSRF token
-      description: Public. Must be called before the first state-changing request.
+      description: |
+        Public. Must be called before the first state-changing request.
+        A fresh CSRF token must be obtained after successful login
+        and logout because the previous token is invalidated.
+        The client must preserve the XSRF-TOKEN cookie and send
+        the returned token using the returned headerName.
       security: []
       operationId: getCsrfToken
       responses:
@@ -48,8 +53,12 @@ paths:
       tags: [Auth]
       summary: Log in
       description: |
-        Creates a server-side session. Unknown email and wrong password return the same 401.
+        Creates a server-side session.
+        Unknown email and wrong password return the same 401.
         PENDING and INACTIVE accounts return 403 after the password check.
+        The existing session identifier is renewed when applicable
+        to prevent session fixation.
+        The client must obtain a fresh CSRF token after successful login.
       security:
         - csrfHeader: []
       operationId: login
@@ -86,6 +95,8 @@ paths:
           description: Session ended
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/v1/auth/me:
     get:
       tags: [Auth]
