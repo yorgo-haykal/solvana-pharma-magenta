@@ -2,6 +2,7 @@ package magenta.solvanapharma.service;
 
 import lombok.RequiredArgsConstructor;
 import magenta.solvanapharma.enums.PartnerType;
+import magenta.solvanapharma.exception.ResourceNotFoundException;
 import magenta.solvanapharma.model.BusinessPartner;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.BusinessPartnerRepository;
@@ -30,5 +31,16 @@ public class BusinessPartnerService {
                 .filter(partner -> type == null || partner.getType() == type)
                 .filter(partner -> active == null || partner.isActive() == active)
                 .toList();
+    }
+
+    public BusinessPartner findVisibleById(User caller, Long id) {
+        BusinessPartner partner = businessPartnerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Business partner", id));
+        boolean visible = findVisibleTo(caller, null, null).stream()
+                .anyMatch(candidate -> candidate.getId().equals(partner.getId()));
+        if (!visible) {
+            throw new AccessDeniedException("Business partner " + id + " is outside your scope");
+        }
+        return partner;
     }
 }
