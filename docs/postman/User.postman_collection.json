@@ -7,10 +7,47 @@
   },
   "item": [
     {
+      "name": "Get CSRF Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();",
+              "",
+              "pm.collectionVariables.set(\"csrfToken\", response.token);",
+              "pm.collectionVariables.set(\"csrfHeader\", response.headerName);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/csrf",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "csrf"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Create User",
       "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+          {
+            "key": "{{csrfHeader}}",
+            "value": "{{csrfToken}}"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"lastName\": \"Haykal\",\n  \"firstName\": \"Yorgo\",\n  \"email\": \"yorgo.haykal@efrei.net\",\n  \"password\": \"testpass\",\n  \"phone\": \"0123456\",\n  \"role\": \"ADMIN\",\n  \"status\": \"PENDING\"\n}",
@@ -21,12 +58,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:8080/users",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/users",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8080",
           "path": [
             "users"
           ]
@@ -40,12 +75,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:8080/users",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/users",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8080",
           "path": [
             "users"
           ],
@@ -56,7 +89,7 @@
               "disabled": true
             },
             {
-              "key": "idSite",
+              "key": "siteId",
               "value": "1",
               "disabled": true
             },
@@ -76,32 +109,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:8080/users/2",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/users/1",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8080",
-          "path": [
-            "users",
-            "2"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Delete user",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8080/users/1",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "8080",
           "path": [
             "users",
             "1"
@@ -114,7 +125,12 @@
       "name": "Update user",
       "request": {
         "method": "PUT",
-        "header": [],
+        "header": [
+          {
+            "key": "{{csrfHeader}}",
+            "value": "{{csrfToken}}"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"lastName\": \"Haykal\",\n  \"firstName\": \"Yorgo\",\n  \"email\": \"yorgo.haykal@efrei.net\",\n  \"password\": \"testpass\",\n  \"phone\": \"654321\",\n  \"role\": \"ADMIN\",\n  \"status\": \"PENDING\"\n}",
@@ -125,12 +141,33 @@
           }
         },
         "url": {
-          "raw": "http://localhost:8080/users/2",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/users/6",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8080",
+          "path": [
+            "users",
+            "6"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete user",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "{{csrfHeader}}",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/2",
+          "host": [
+            "{{baseUrl}}"
+          ],
           "path": [
             "users",
             "2"
@@ -138,6 +175,20 @@
         }
       },
       "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "csrfHeader",
+      "value": ""
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
     }
   ]
 }
