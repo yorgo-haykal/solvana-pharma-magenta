@@ -69,4 +69,19 @@ public class ApiExceptionHandler {
     public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
     }
+
+    @ExceptionHandler(AccountAlreadyActivatedException.class)
+    public ProblemDetail handleAccountAlreadyActivated(AccountAlreadyActivatedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(AccountAlreadyDeactivatedException.class)
+    public ProblemDetail handleAccountAlreadyDeactivated(AccountAlreadyDeactivatedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(LastAdminException.class)
+    public  ProblemDetail handleLastAdminException(LastAdminException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
 }

@@ -1,10 +1,10 @@
 package magenta.solvanapharma.service;
 
 import lombok.AllArgsConstructor;
+import magenta.solvanapharma.enums.AuditAction;
 import magenta.solvanapharma.enums.Role;
 import magenta.solvanapharma.enums.UserStatus;
-import magenta.solvanapharma.exception.EmailAlreadyExistsException;
-import magenta.solvanapharma.exception.UserNotFoundException;
+import magenta.solvanapharma.exception.*;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -20,6 +20,8 @@ import java.util.List;
 public class UserService {
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService auditService;
+    private final SessionService sessionService;
 
     public User findById(Long id) {
         return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
@@ -68,5 +70,59 @@ public class UserService {
             throw new UserNotFoundException(id);
         }
         repository.deleteById(id);
+    }
+
+    @Transactional
+    public User reactivateAccount(Long id, Long actorId) {
+        User user = repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+
+        if (user.getStatus() == UserStatus.ACTIVE) {
+            throw new AccountAlreadyActivatedException(id);
+        }
+
+        UserStatus previous = user.getStatus(); // Used for the audit log
+
+        user.setStatus(UserStatus.ACTIVE);
+
+        auditService.record(
+                AuditAction.USER_REACTIVATED,
+                repository.getReferenceById(actorId),
+                "User", id,
+                "Status changed from " + previous + " to ACTIVE"
+        );
+
+        return repository.save(user);
+    }
+
+    @Transactional
+    public User deactivateAccount(Long id, Long actorId) {
+        User user = repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+
+        if (user.getStatus() == UserStatus.INACTIVE) {
+            throw new AccountAlreadyDeactivatedException(id);
+        }
+
+        // Check if the user is the last admin, don't deactivate the account if they are
+        if (user.getRole() == Role.ADMIN
+                && user.getStatus() == UserStatus.ACTIVE
+                && repository.countByRoleAndStatus(Role.ADMIN, UserStatus.ACTIVE) <= 1) {
+            throw new LastAdminException(id);
+        }
+
+        UserStatus previous = user.getStatus(); // Used for the audit log
+
+        user.setStatus(UserStatus.INACTIVE);
+
+        auditService.record(
+                AuditAction.USER_DEACTIVATED,
+                repository.getReferenceById(actorId),
+                "User", id,
+                "Status changed from " + previous + " to INACTIVE"
+        );
+
+        // Close the deactivated user's session
+        sessionService.expireSessions(id);
+
+        return repository.save(user);
     }
 }

@@ -8,8 +8,10 @@ import magenta.solvanapharma.enums.Role;
 import magenta.solvanapharma.enums.UserStatus;
 import magenta.solvanapharma.mapper.UserMapper;
 import magenta.solvanapharma.model.User;
+import magenta.solvanapharma.security.CustomUserDetails;
 import magenta.solvanapharma.service.UserService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -64,5 +66,19 @@ public class UserController {
     public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
         service.deleteUser(userId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{userId}/reactivate")
+    public ResponseEntity<UserResponse> reactivateAccount(@PathVariable Long userId,
+                                                          @AuthenticationPrincipal CustomUserDetails principal) {
+        User user = service.reactivateAccount(userId, principal.getId());
+        return ResponseEntity.ok(mapper.toResponse(user));
+    }
+
+    @PostMapping("/{userId}/deactivate")
+    public ResponseEntity<UserResponse> deactivateAccount(@PathVariable Long userId,
+                                                          @AuthenticationPrincipal CustomUserDetails principal) {
+        User user = service.deactivateAccount(userId, principal.getId());
+        return ResponseEntity.ok(mapper.toResponse(user));
     }
 }

@@ -23,4 +23,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
                             @Param("siteId") Long siteId,
                             @Param("businessPartnerId") Long businessPartnerId,
                             @Param("regionId") Long regionId);
+
+    int countByRoleAndStatus(Role role, UserStatus userStatus);
 }
