@@ -2,6 +2,7 @@ package magenta.solvanapharma.controller;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import magenta.solvanapharma.dto.user.TemporaryPasswordResponse;
 import magenta.solvanapharma.dto.user.UserRequest;
 import magenta.solvanapharma.dto.user.UserResponse;
 import magenta.solvanapharma.dto.user.UpdateUserRequest;
@@ -77,5 +78,12 @@ public class UserController {
                                                           @AuthenticationPrincipal CustomUserDetails principal) {
         User user = service.deactivateAccount(userId, principal.getId());
         return ResponseEntity.ok(mapper.toResponse(user));
+    }
+
+    @PostMapping("/{userId}/reset-password")
+    public ResponseEntity<TemporaryPasswordResponse> resetPassword(@PathVariable Long userId,
+                                                                   @AuthenticationPrincipal CustomUserDetails principal) {
+        String temporaryPassword = service.resetPassword(userId, principal.getId());
+        return ResponseEntity.ok(new TemporaryPasswordResponse(temporaryPassword));
     }
 }

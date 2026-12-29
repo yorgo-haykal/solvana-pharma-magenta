@@ -200,6 +200,30 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Reset Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "{{csrfHeader}}",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/6/reset-password",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "6",
+            "reset-password"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "variable": [

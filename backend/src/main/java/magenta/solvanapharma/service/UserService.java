@@ -7,6 +7,7 @@ import magenta.solvanapharma.enums.UserStatus;
 import magenta.solvanapharma.exception.*;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.UserRepository;
+import magenta.solvanapharma.security.PasswordGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +23,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final AuditService auditService;
     private final SessionService sessionService;
+    private final PasswordGenerator passwordGenerator;
 
     public User findById(Long id) {
         return repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
@@ -129,6 +131,26 @@ public class UserService {
         sessionService.expireSessions(id);
 
         return repository.save(user);
+    }
+
+    @Transactional
+    public String resetPassword(Long id, Long actorId) {
+        User user = findById(id);
+
+        String temporaryPassword = passwordGenerator.generate();
+        user.setPassword(passwordEncoder.encode(temporaryPassword));
+        repository.save(user);
+
+        auditService.record(
+                AuditAction.PASSWORD_RESET,
+                repository.getReferenceById(actorId),
+                "User", id,
+                "Reset by administrator"
+        );
+
+        sessionService.expireSessions(id);
+
+        return temporaryPassword;
     }
 
     private void checkNotLastAdmin(User user) {
