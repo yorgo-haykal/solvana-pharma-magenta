@@ -42,7 +42,7 @@ public class UserService {
     }
 
     @Transactional
-    public User updateUser(Long id, User user) {
+    public User updateUser(Long id, User user, Long actorId) {
         user.setEmail(user.getEmail().trim().toLowerCase(Locale.ROOT));
         User existingUser = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
@@ -51,25 +51,34 @@ public class UserService {
                 .filter(found -> !found.getId().equals(id))
                 .ifPresent(found -> { throw new EmailAlreadyExistsException(user.getEmail()); });
 
+        Role previousRole = existingUser.getRole();
+        boolean roleChanged = previousRole != user.getRole();
+
+        if (roleChanged) {
+            checkNotLastAdmin(existingUser);
+        }
+
         existingUser.setFirstName(user.getFirstName());
         existingUser.setLastName(user.getLastName());
         existingUser.setEmail(user.getEmail());
         existingUser.setPhone(user.getPhone());
         existingUser.setRole(user.getRole());
-        existingUser.setStatus(user.getStatus());
         existingUser.setSite(user.getSite());
         existingUser.setBusinessPartner(user.getBusinessPartner());
         existingUser.setRegion(user.getRegion());
 
-        return repository.save(existingUser);
-    }
+        auditService.record(
+                roleChanged ? AuditAction.ROLE_CHANGED : AuditAction.USER_MODIFIED,
+                repository.getReferenceById(actorId),
+                "User", id,
+                roleChanged ? "Role changed from " + previousRole + " to " + user.getRole() : "User details updated"
+        );
 
-    @Transactional
-    public void deleteUser(Long id) {
-        if (!repository.existsById(id)) {
-            throw new UserNotFoundException(id);
+        if (roleChanged) {
+            sessionService.expireSessions(id);
         }
-        repository.deleteById(id);
+
+        return repository.save(existingUser);
     }
 
     @Transactional
@@ -103,11 +112,7 @@ public class UserService {
         }
 
         // Check if the user is the last admin, don't deactivate the account if they are
-        if (user.getRole() == Role.ADMIN
-                && user.getStatus() == UserStatus.ACTIVE
-                && repository.countByRoleAndStatus(Role.ADMIN, UserStatus.ACTIVE) <= 1) {
-            throw new LastAdminException(id);
-        }
+        checkNotLastAdmin(user);
 
         UserStatus previous = user.getStatus(); // Used for the audit log
 
@@ -124,5 +129,13 @@ public class UserService {
         sessionService.expireSessions(id);
 
         return repository.save(user);
+    }
+
+    private void checkNotLastAdmin(User user) {
+        if (user.getRole() == Role.ADMIN
+                && user.getStatus() == UserStatus.ACTIVE
+                && repository.countByRoleAndStatus(Role.ADMIN, UserStatus.ACTIVE) <= 1) {
+            throw new LastAdminException(user.getId());
+        }
     }
 }

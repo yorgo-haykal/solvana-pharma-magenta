@@ -17,7 +17,7 @@ import org.springframework.security.web.csrf.CsrfLogoutHandler;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.web.bind.annotation.*;
-import magenta.solvanapharma.dto.UserResponse;
+import magenta.solvanapharma.dto.user.UserResponse;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
 @RestController

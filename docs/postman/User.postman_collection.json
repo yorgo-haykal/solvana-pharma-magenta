@@ -133,7 +133,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"lastName\": \"Haykal\",\n  \"firstName\": \"Yorgo\",\n  \"email\": \"yorgo.haykal@efrei.net\",\n  \"password\": \"testpass\",\n  \"phone\": \"654321\",\n  \"role\": \"ADMIN\",\n  \"status\": \"PENDING\"\n}",
+          "raw": "{\n  \"lastName\": \"Haykal\",\n  \"firstName\": \"Yorgo\",\n  \"email\": \"yorgo.haykal@efrei.net\",\n  \"phone\": \"65432\",\n  \"role\": \"ADMIN\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -154,9 +154,9 @@
       "response": []
     },
     {
-      "name": "Delete user",
+      "name": "Deactivate User",
       "request": {
-        "method": "DELETE",
+        "method": "POST",
         "header": [
           {
             "key": "{{csrfHeader}}",
@@ -164,13 +164,38 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/users/2",
+          "raw": "{{baseUrl}}/users/6/deactivate",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "users",
-            "2"
+            "6",
+            "deactivate"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reactivate User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "{{csrfHeader}}",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/6/reactivate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "6",
+            "reactivate"
           ]
         }
       },

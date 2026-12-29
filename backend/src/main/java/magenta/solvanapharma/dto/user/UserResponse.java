@@ -1,4 +1,4 @@
-package magenta.solvanapharma.dto;
+package magenta.solvanapharma.dto.user;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

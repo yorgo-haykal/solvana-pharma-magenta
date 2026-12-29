@@ -1,8 +1,9 @@
 package magenta.solvanapharma.mapper;
 
 import lombok.AllArgsConstructor;
-import magenta.solvanapharma.dto.UserRequest;
-import magenta.solvanapharma.dto.UserResponse;
+import magenta.solvanapharma.dto.user.UserRequest;
+import magenta.solvanapharma.dto.user.UserResponse;
+import magenta.solvanapharma.dto.user.UpdateUserRequest;
 import magenta.solvanapharma.model.User;
 import magenta.solvanapharma.repository.BusinessPartnerRepository;
 import magenta.solvanapharma.repository.RegionRepository;
@@ -33,6 +34,27 @@ public class UserMapper {
         }
         if (userRequest.getIdBusinessPartner() != null) {
             user.setBusinessPartner(businessPartnerRepository.getReferenceById(userRequest.getIdBusinessPartner()));
+        }
+
+        return user;
+    }
+
+    public  User toEntity(UpdateUserRequest updateUserRequest) {
+        User user = new User();
+        user.setFirstName(updateUserRequest.getFirstName());
+        user.setLastName(updateUserRequest.getLastName());
+        user.setEmail(updateUserRequest.getEmail());
+        user.setPhone(updateUserRequest.getPhone());
+        user.setRole(updateUserRequest.getRole());
+
+        if (updateUserRequest.getSiteId() != null) {
+            user.setSite(siteRepository.getReferenceById(updateUserRequest.getSiteId()));
+        }
+        if (updateUserRequest.getRegionId() != null) {
+            user.setRegion(regionRepository.getReferenceById(updateUserRequest.getRegionId()));
+        }
+        if (updateUserRequest.getBusinessPartnerId() != null) {
+            user.setBusinessPartner(businessPartnerRepository.getReferenceById(updateUserRequest.getBusinessPartnerId()));
         }
 
         return user;

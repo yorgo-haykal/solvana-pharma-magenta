@@ -2,8 +2,9 @@ package magenta.solvanapharma.controller;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import magenta.solvanapharma.dto.UserRequest;
-import magenta.solvanapharma.dto.UserResponse;
+import magenta.solvanapharma.dto.user.UserRequest;
+import magenta.solvanapharma.dto.user.UserResponse;
+import magenta.solvanapharma.dto.user.UpdateUserRequest;
 import magenta.solvanapharma.enums.Role;
 import magenta.solvanapharma.enums.UserStatus;
 import magenta.solvanapharma.mapper.UserMapper;
@@ -57,15 +58,11 @@ public class UserController {
     }
 
     @PutMapping("/{userId}")
-    public ResponseEntity<UserResponse> updateUser(@PathVariable Long userId, @Valid @RequestBody UserRequest userRequest) {
-        User updatedUser = service.updateUser(userId, mapper.toEntity(userRequest));
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long userId,
+                                                   @Valid @RequestBody UpdateUserRequest updateUserRequest,
+                                                   @AuthenticationPrincipal CustomUserDetails principal) {
+        User updatedUser = service.updateUser(userId, mapper.toEntity(updateUserRequest), principal.getId());
         return ResponseEntity.ok(mapper.toResponse(updatedUser));
-    }
-
-    @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
-        service.deleteUser(userId);
-        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{userId}/reactivate")

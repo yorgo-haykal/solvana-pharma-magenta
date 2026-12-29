@@ -10,7 +10,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import magenta.solvanapharma.dto.UserResponse;
+import magenta.solvanapharma.dto.user.UserResponse;
 import magenta.solvanapharma.mapper.UserMapper;
 import magenta.solvanapharma.exception.UserNotFoundException;
 
