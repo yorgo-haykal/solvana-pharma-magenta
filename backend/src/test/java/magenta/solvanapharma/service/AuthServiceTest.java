@@ -1,7 +1,7 @@
 package magenta.solvanapharma.service;
 
 import magenta.solvanapharma.dto.auth.LoginRequest;
-import magenta.solvanapharma.dto.UserResponse;
+import magenta.solvanapharma.dto.user.UserResponse;
 import magenta.solvanapharma.enums.Role;
 import magenta.solvanapharma.enums.UserStatus;
 import magenta.solvanapharma.mapper.UserMapper;

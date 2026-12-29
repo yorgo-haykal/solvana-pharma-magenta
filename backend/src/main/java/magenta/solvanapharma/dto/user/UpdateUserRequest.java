@@ -1,4 +1,4 @@
-package magenta.solvanapharma.dto;
+package magenta.solvanapharma.dto.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -8,31 +8,24 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import magenta.solvanapharma.enums.Role;
-import magenta.solvanapharma.enums.UserStatus;
 
 @Getter
 @Setter
 @NoArgsConstructor
-public class UserRequest {
-    @NotBlank
-    @Size(max = 50)
-    private String lastName;
+public class UpdateUserRequest {
     @NotBlank
     @Size(max = 50)
     private String firstName;
-    @NotBlank
+    @NotBlank @Size(max = 50)
+    private String lastName;
+    @NotBlank @Email
     @Size(max = 120)
-    @Email
     private String email;
-    @NotBlank
-    @Size(min = 8)
-    private String password;
     @Size(max = 20)
     private String phone;
     @NotNull
     private Role role;
-    private UserStatus status;
-    private Long idSite;
-    private Long idRegion;
-    private Long idBusinessPartner;
+    private Long siteId;
+    private Long regionId;
+    private Long businessPartnerId;
 }
